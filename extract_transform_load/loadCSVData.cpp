@@ -19,9 +19,9 @@ std::vector<std::string> split(const std::string& packet)
     return values;
 }
 
-Data loadData()
+Data extractData()
 {
-    std::cout << "Loading CSV data started \n";
+    std::cout << "Extract CSV data started \n";
 
     std::string filename = "mq2_dataset.csv";
     int featureCount = 17;
@@ -62,7 +62,7 @@ Data loadData()
         count++;
     }
 
-    std::cout << "Loading CSV data ended. Total count:" << count << "\n";
+    std::cout << "Extract CSV data ended. Total count:" << count << "\n";
 
     return data;
 }
