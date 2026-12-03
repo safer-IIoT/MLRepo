@@ -7,7 +7,7 @@ struct Data
 {
     std::vector<std::string> timeStamp;
     std::vector<std::vector<double>> readings;
-    std::vector<std::string> category;
+    std::vector<int> category;
 };
 
 Data loadData();

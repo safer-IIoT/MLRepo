@@ -57,7 +57,7 @@ Data extractData()
     
         data.timeStamp.push_back(splitText[0]);
         data.readings.push_back(row);
-        data.category.push_back(splitText[featureCount - 1]);
+        data.category.push_back(splitText[featureCount - 1] == "NoGas" ? 0 : 1);
 
         count++;
     }
