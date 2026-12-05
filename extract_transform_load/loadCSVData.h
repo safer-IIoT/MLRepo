@@ -10,4 +10,4 @@ struct Data
     std::vector<int> category;
 };
 
-Data loadData();
+Data extractData();
