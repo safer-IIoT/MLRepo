@@ -7,12 +7,15 @@
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
-                "${fileDirname}\\*.cpp",
+                "${workspaceFolder}\\extract_transform_load\\extract.cpp",
+                "${workspaceFolder}\\extract_transform_load\\loadCSVData.cpp",
+                "${workspaceFolder}\\extract_transform_load\\transform.cpp",
+                "${workspaceFolder}\\ml_models\\logisticRegression.cpp",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+                "${workspaceFolder}\\extract_transform_load\\${fileBasenameNoExtension}.exe"
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc"

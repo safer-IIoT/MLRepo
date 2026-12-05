@@ -1,6 +1,6 @@
 #include <tuple>
 #include <iostream>
-#include "loadCSVData.h"
+#include "header/loadCSVData.h"
 
 std::tuple<Data, Data> trainTestData(Data csvData)
 {
@@ -27,7 +27,7 @@ std::tuple<Data, Data> trainTestData(Data csvData)
         }                       
     }
 
-    std::cout << "Testing rows count:" << testDataCount << ". Training rows count:" << trainDataCount << "\n";
+    std::cout << "Testing rows count:" << testDataCount << ". Training rows count:" << trainDataCount << ".\n";
 
     return {testData, trainData};    
 }
