@@ -21,4 +21,5 @@ class LogisticRegression
         void fit(std::vector<std::vector<double>> X, const std::vector<int>& y);
         double predict_proba(const std::vector<double>& x) const;
         int predict(const std::vector<double>& x, double threshold = 0.5) const;
+        void export_for_esp32() const;
 };

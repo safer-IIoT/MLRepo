@@ -3,42 +3,81 @@
 #include "extract_transform_load/header/transform.h"
 #include "ml_models/header/logisticRegression.h"
 
+#pragma region Logistic Regression
 LogisticRegression GenerateLogisticRegressionModel(Data trainData, Data testData)
 {
-  LogisticRegression model(0.05, 3000);
-  model.fit(trainData.readings, trainData.category);
+    std::cout << "Generating Logistic Regression model started \n";
+    LogisticRegression model(0.05, 3000);
+    model.fit(trainData.readings, trainData.category);
 
-  int correct = 0;
-  for (size_t i = 0; i < testData.readings.size(); ++i) 
-  {
-      if (model.predict(testData.readings[i]) == testData.category[i]) 
-      {
-          correct++;
-      }
-  }
+    int truePositive = 0;
+    int falseNegative = 0;
+    int trueNegative = 0;
+    int falsePositive = 0;
 
-  double accuracy = (static_cast<double>(correct) / testData.readings.size()) * 100.0;
-  std::cout << "Test Accuracy: " << accuracy << "%\n";
-  
-  return model;
+    for (size_t i = 0; i < testData.readings.size(); ++i) 
+    {
+        int actual = testData.category[i];
+        int predicted = model.predict(testData.readings[i]);
+
+        if (actual == 1 && predicted == 1) 
+        {
+            truePositive++;
+        } 
+        else if (actual == 1 && predicted == 0) 
+        {
+            falseNegative++;
+        } 
+        else if (actual == 0 && predicted == 0) 
+        {
+            trueNegative++;
+        } 
+        else if (actual == 0 && predicted == 1) 
+        {
+            falsePositive++;
+        }
+    }
+
+    double accuracy  = static_cast<double>(truePositive + trueNegative) / testData.readings.size() * 100.0;
+    double precision = (truePositive + falsePositive > 0) ? static_cast<double>(truePositive) / (truePositive + falsePositive) * 100.0 : 0.0;
+    double recall    = (truePositive + falseNegative > 0) ? static_cast<double>(truePositive) / (truePositive + falseNegative) * 100.0 : 0.0;
+
+    std::cout << "\n--- Evaluation Results for Logistic Regression ---\n";
+    std::cout << "True Positives  (TP): " << truePositive << "\n";
+    std::cout << "False Negatives (FN): " << falseNegative << "\n";
+    std::cout << "True Negatives  (TN): " << trueNegative << "\n";
+    std::cout << "False Positives (FP): " << falsePositive << "\n";
+    std::cout << "Accuracy:  " << accuracy  << "%\n";
+    std::cout << "Precision: " << precision << "%\n";
+    std::cout << "Recall:    " << recall    << "% (Gas Detection Rate)\n";
+
+    model.export_for_esp32(); // Use this to get data for ESP32S3
+
+    std::cout << "Generating Logistic Regression model ended \n";
+      
+    return model;
 }
 
 void PredictClassWithLogisticRegression(LogisticRegression model, std::vector<double> sample)
 {
-  int predicted_class = model.predict(sample);
-  double probability = model.predict_proba(sample);
+    std::cout << "Predicting class with Logistic Regression \n";
 
-  std::cout << "Predicted Class: " << predicted_class << " (Confidence: " << probability * 100.0 << "%)\n";
+    int predicted_class = model.predict(sample);
+    double probability = model.predict_proba(sample);
+
+    std::cout << "Predicted Class: " << predicted_class << " (Confidence: " << probability * 100.0 << "%)\n";
 }
+
+#pragma endregion
 
 int main()
 {
-  Data extracted = extractData();
-  auto [trainData, testData] = trainTestData(extracted);
+    Data extracted = extractData();
+    auto [trainData, testData] = trainTestData(extracted);
 
-  LogisticRegression model = GenerateLogisticRegressionModel(trainData, testData);
-  std::vector<double> sample = { 12.28,12.19,12.25,12.28,11.61,12.28,12.86,12.19,12.6,40.36,43.29,41.17,41.23,40.88,41.49 };
-  PredictClassWithLogisticRegression(model, sample);
+    LogisticRegression model = GenerateLogisticRegressionModel(trainData, testData);
+    std::vector<double> sample = { 12.28,12.19,12.25,12.28,11.61,12.28,12.86,12.19,12.6,40.36,43.29,41.17,41.23,40.88,41.49 };
+    PredictClassWithLogisticRegression(model, sample);
 
-  return 0;
+    return 0;
 }

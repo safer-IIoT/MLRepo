@@ -1,5 +1,7 @@
 #include <cmath>
 #include "../ml_models/header/logisticRegression.h"
+#include <iostream>
+#include <iomanip>
 
 LogisticRegression::LogisticRegression(double lr, int ep)
 {
@@ -96,4 +98,27 @@ double LogisticRegression::predict_proba(const std::vector<double>& x) const
 int LogisticRegression::predict(const std::vector<double>& x, double threshold) const 
 {
     return predict_proba(x) >= threshold ? 1 : 0;
+}
+
+void LogisticRegression::export_for_esp32() const 
+{
+    std::cout << "\n--- Data required for ESP32S3 ---\n";
+    std::cout << std::fixed << std::setprecision(6);
+
+    auto print_array = [](const std::string& name, const std::vector<double>& vec) 
+    {
+        std::cout << "const float " << name << "[" << vec.size() << "] = { ";
+
+        for (size_t i = 0; i < vec.size(); ++i) 
+        {
+            std::cout << vec[i] << "f" << (i < vec.size() - 1 ? ", " : "");
+        }
+
+        std::cout << " };\n";
+    };
+
+    print_array("WEIGHTS", weights);
+    print_array("MEANS", means);
+    print_array("STDS", stds);
+    std::cout << "const float BIAS = " << bias << "f;\n";
 }
