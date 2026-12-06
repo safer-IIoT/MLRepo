@@ -120,5 +120,5 @@ void LogisticRegression::export_for_esp32() const
     print_array("WEIGHTS", weights);
     print_array("MEANS", means);
     print_array("STDS", stds);
-    std::cout << "const float BIAS = " << bias << "f;\n";
+    std::cout << "const float BIAS = " << bias << "f;\n\n";
 }
