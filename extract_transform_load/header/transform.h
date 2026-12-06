@@ -1,5 +1,5 @@
 #pragma once
 #include <tuple>
-#include "loadCSVData.h"
+#include "extract.h"
 
 std::tuple<Data, Data> trainTestData(Data csvData);

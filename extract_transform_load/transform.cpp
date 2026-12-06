@@ -1,6 +1,6 @@
 #include <tuple>
 #include <iostream>
-#include "header/loadCSVData.h"
+#include "header/extract.h"
 
 std::tuple<Data, Data> trainTestData(Data csvData)
 {

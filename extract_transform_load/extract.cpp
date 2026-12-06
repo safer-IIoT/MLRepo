@@ -1,33 +1,70 @@
-#include "header/loadCSVData.h"
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <vector>
+#include <string>
+#include "header/extract.h"
 #include "header/transform.h"
 #include "../ml_models/header/logisticRegression.h"
 
-int main()
+std::vector<std::string> split(const std::string& packet)
 {
-  Data extracted = extractData();
-  auto [trainData, testData] = trainTestData(extracted);
-  
-  LogisticRegression model(0.05, 3000);
-  model.fit(trainData.readings, trainData.category);
+    std::vector<std::string> values;
+    std::stringstream stringStream(packet);
+    std::string item;
 
-  int correct = 0;
-  for (size_t i = 0; i < testData.readings.size(); ++i) 
-  {
-      if (model.predict(testData.readings[i]) == testData.category[i]) 
-      {
-          correct++;
-      }
-  }
+    while (std::getline(stringStream, item, ',')) 
+    {
+        values.push_back(item);
+    }
 
-  double accuracy = (static_cast<double>(correct) / testData.readings.size()) * 100.0;
-  std::cout << "Test Accuracy: " << accuracy << "%\n";
+    return values;
+}
 
-  std::vector<double> new_sample = { 11.67,11.83,11.7,11.54,11.64,11.64,11.64,11.57,11.67,11.61,11.51,11.64,11.64,11.67,11.57 };
+Data extractData()
+{
+    std::cout << "Extract CSV data started \n";
 
-  int predicted_class = model.predict(new_sample);
-  double probability = model.predict_proba(new_sample);
+    std::string filename = "mq2_dataset.csv";
+    int featureCount = 17;
+    int count = 0;
 
-  std::cout << "Predicted Class: " << predicted_class << " (Confidence: " << probability * 100.0 << "%)\n";
+    Data data;
+    std::ifstream file(filename);
+    std::string line;
 
-  return 0;
+    if (!file.is_open()) 
+    {
+        throw std::runtime_error("Could not open file: " + filename);
+    }
+
+    std::getline(file, line); // skip header row
+
+    while (std::getline(file, line)) 
+    {
+        if (line.empty()) 
+            continue;
+
+        std::vector<std::string> splitText = split(line);
+
+        if (splitText.size() != featureCount) 
+            continue;
+
+        std::vector<double> row;
+
+        for (int i = 1; i < featureCount - 1; ++i) 
+        {
+            row.push_back(std::stod(splitText[i]));
+        }
+    
+        data.timeStamp.push_back(splitText[0]);
+        data.readings.push_back(row);
+        data.category.push_back(splitText[featureCount - 1] == "NoGas" ? 0 : 1);
+
+        count++;
+    }
+
+    std::cout << "Extract CSV data ended. Total count:" << count << "\n";
+
+    return data;
 }

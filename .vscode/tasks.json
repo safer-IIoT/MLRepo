@@ -8,11 +8,11 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "${workspaceFolder}\\extract_transform_load\\extract.cpp",
-                "${workspaceFolder}\\extract_transform_load\\loadCSVData.cpp",
                 "${workspaceFolder}\\extract_transform_load\\transform.cpp",
                 "${workspaceFolder}\\ml_models\\logisticRegression.cpp",
+                "${workspaceFolder}\\main.cpp",
                 "-o",
-                "${workspaceFolder}\\extract_transform_load\\${fileBasenameNoExtension}.exe"
+                "${workspaceFolder}\\${fileBasenameNoExtension}.exe"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
