@@ -11,7 +11,7 @@ class MLP
         double predict_proba(const std::vector<double>& readings) const;
         int predict(const std::vector<double>& readings, double threshold = 0.5) const;
 
-        int epochs() const {return epochsRun; }
+        int epochs() const { return epochsRun; }
     
     private:
         int hidden;
@@ -30,4 +30,4 @@ class MLP
         double forward(const std::vector<double>& standardizedInput, std::vector<double>* hiddenBeforeActivation = nullptr,
                         std::vector<double>* hiddenAfterActivation = nullptr) const;
         static double sigmoid(double standardizedInput);                
-}
+};
