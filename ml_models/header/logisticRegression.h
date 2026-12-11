@@ -16,7 +16,7 @@ class LogisticRegression
 
     public:
 
-        LogisticRegression(double lr = 0.05, int ep = 2000);
+        LogisticRegression(double lr = 0.5, int ep = 10000);
 
         void fit(std::vector<std::vector<double>> X, const std::vector<int>& y);
         double predict_proba(const std::vector<double>& x) const;

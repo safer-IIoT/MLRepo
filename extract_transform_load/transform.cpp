@@ -29,5 +29,5 @@ std::tuple<Data, Data> trainTestData(Data csvData)
 
     std::cout << "Testing rows count:" << testDataCount << ". Training rows count:" << trainDataCount << ".\n";
 
-    return {testData, trainData};    
+    return {trainData, testData};    
 }

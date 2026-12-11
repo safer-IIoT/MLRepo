@@ -1,7 +1,8 @@
 #include <cmath>
-#include "../ml_models/header/logisticRegression.h"
 #include <iostream>
 #include <iomanip>
+#include "../ml_models/header/logisticRegression.h"
+#include "../ml_models/header/mlUtils.h"
 
 LogisticRegression::LogisticRegression(double lr, int ep)
 {
@@ -23,6 +24,12 @@ void LogisticRegression::fit(std::vector<std::vector<double>> readings, const st
     weights.assign(n_features, 0.0);
     means.assign(n_features, 0.0);
     stds.assign(n_features, 1.0);
+
+    std::vector<double> balancedWeight = balancedWeights(category);
+    double weightSum = 0.0;
+
+    for(double weight: balancedWeight)
+        weightSum += weight;
 
     for (size_t j = 0; j < n_features; ++j) 
     {
@@ -63,7 +70,7 @@ void LogisticRegression::fit(std::vector<std::vector<double>> readings, const st
                 linear_model += weights[j] * readings[i][j];
             }
 
-            double error = sigmoid(linear_model) - category[i];
+            double error = (sigmoid(linear_model) - category[i]) * balancedWeight[i];
 
             for (size_t j = 0; j < n_features; ++j) 
             {
@@ -75,10 +82,10 @@ void LogisticRegression::fit(std::vector<std::vector<double>> readings, const st
 
         for (size_t j = 0; j < n_features; ++j) 
         {
-            weights[j] -= learning_rate * (dw[j] / n_samples);
+            weights[j] -= learning_rate * (dw[j] / weightSum);
         }
 
-        bias -= learning_rate * (db / n_samples);
+        bias -= learning_rate * (db / weightSum);
     }
 }
 

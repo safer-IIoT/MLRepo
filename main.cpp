@@ -22,7 +22,7 @@ void modelMetrics(size_t size, int truePositive, int falseNegative, int trueNega
 LogisticRegression generateLogisticRegressionModel(Data trainData, Data testData)
 {
     std::cout << "Generating Logistic Regression model started \n";
-    LogisticRegression model(0.05, 3000);
+    LogisticRegression model(0.5, 10000);
     model.fit(trainData.readings, trainData.category);
 
     int truePositive = 0;
