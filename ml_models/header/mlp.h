@@ -14,14 +14,14 @@ class MLP
         int epochs() const { return epochsRun; }
     
     private:
-        int hidden;
+        int n_hidden;
         double learningRate;
         int maxEpochs;
         double alpha;
         int batchSize;
         bool balanced;
         unsigned seed;
-        int epochsRun;
+        int epochsRun = 0;
         
         std::vector<double> means, stds, hiddenBias, hiddenToOutputWeights;
         std::vector<std::vector<double>> inputToHiddenWeights;
