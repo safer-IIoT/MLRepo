@@ -10,6 +10,7 @@
                 "${workspaceFolder}\\extract_transform_load\\extract.cpp",
                 "${workspaceFolder}\\extract_transform_load\\transform.cpp",
                 "${workspaceFolder}\\ml_models\\logisticRegression.cpp",
+                "${workspaceFolder}\\ml_models\\mlp.cpp",
                 "${workspaceFolder}\\main.cpp",
                 "-o",
                 "${workspaceFolder}\\${fileBasenameNoExtension}.exe"

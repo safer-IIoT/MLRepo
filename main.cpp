@@ -2,6 +2,7 @@
 #include "extract_transform_load/header/extract.h"
 #include "extract_transform_load/header/transform.h"
 #include "ml_models/header/logisticRegression.h"
+#include "ml_models/header/mlp.h"
 
 void modelMetrics(size_t size, int truePositive, int falseNegative, int trueNegative, int falsePositive)
 {
@@ -75,16 +76,74 @@ void predictClassWithLogisticRegression(LogisticRegression model, std::vector<do
 
 #pragma endregion
 
+#pragma region MLP
 
+MLP generateMLPModel(Data trainData, Data testData)
+{
+    std::cout << "Generating MLP model started \n";
+    MLP model(8);
+    model.fit(trainData.readings, trainData.category);
+
+    std::cout << "MLP stopped after " << model.epochs() << "epochs \n";
+
+    int truePositive = 0;
+    int falseNegative = 0;
+    int trueNegative = 0;
+    int falsePositive = 0;
+
+    for (size_t i = 0; i < testData.readings.size(); ++i) 
+    {
+        int actual = testData.category[i];
+        int predicted = model.predict(testData.readings[i]);
+
+        if (actual == 1 && predicted == 1) 
+        {
+            truePositive++;
+        } 
+        else if (actual == 1 && predicted == 0) 
+        {
+            falseNegative++;
+        } 
+        else if (actual == 0 && predicted == 0) 
+        {
+            trueNegative++;
+        } 
+        else if (actual == 0 && predicted == 1) 
+        {
+            falsePositive++;
+        }
+    }
+
+    std::cout << "\n--- Evaluation Results for MLP ---\n";
+    modelMetrics(testData.readings.size(), truePositive, falseNegative, trueNegative, falsePositive);
+
+    //model.export_for_esp32(); // Use this to get data for ESP32S3
+
+    std::cout << "Generating MLP model ended \n";
+      
+    return model;
+}
+
+void predictClassWithMLP(MLP model, std::vector<double> sample)
+{
+    std::cout << "Predicting class with MLP \n";
+
+    int predicted_class = model.predict(sample);
+    double probability = model.predict_proba(sample);
+
+    std::cout << "Predicted Class: " << predicted_class << " (Confidence: " << probability * 100.0 << "%)\n";
+}
+
+#pragma endregion
 
 int main()
 {
     Data extracted = extractData();
     auto [trainData, testData] = trainTestData(extracted);
 
-    LogisticRegression model = generateLogisticRegressionModel(trainData, testData);
+    MLP model = generateMLPModel(trainData, testData);
     std::vector<double> sample = { 12.28,12.19,12.25,12.28,11.61,12.28,12.86,12.19,12.6,40.36,43.29,41.17,41.23,40.88,41.49 };
-    predictClassWithLogisticRegression(model, sample);
+    predictClassWithMLP(model, sample);
 
     return 0;
 }

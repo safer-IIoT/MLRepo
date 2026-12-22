@@ -1,10 +1,9 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numeric>
-#include <random>
 #include "header/mlp.h"
 #include "header/mlUtils.h"
+#include <random>
 
 MLP::MLP(int hidden, double learningRate, int maxEpochs, double alpha, int batchSize, bool balanced, unsigned seed)
 {
@@ -175,59 +174,59 @@ void MLP::fit(const std::vector<std::vector<double>>& readings, const std::vecto
                         gwOne[h][j] += dh * standardisedTrainingDataCopy[i][j];
                     }
                 }
+            }
 
-                //L2 penalty on the weights
-                for(int h = 0; h < n_hidden; ++h)
+            //L2 penalty on the weights
+            for(int h = 0; h < n_hidden; ++h)
+            {
+                gwTwo[h] += alpha * hiddenToOutputWeights[h] / realSizeOfCurrentBatch;
+
+                for(size_t j = 0; j < numberOfReadingsPacket; ++j)
                 {
-                    gwTwo[h] = alpha * hiddenToOutputWeights[h] / realSizeOfCurrentBatch;
+                    gwOne[h][j] += alpha * inputToHiddenWeights[h][j] / realSizeOfCurrentBatch;
+                }
+            }
 
-                    for(size_t j = 0; j < numberOfReadingsPacket; ++j)
-                    {
-                        gwOne[h][j] += alpha * inputToHiddenWeights[h][j] / realSizeOfCurrentBatch;
-                    }
+            //Adam update
+            ++step;
+            double lr_t = learningRate * std::sqrt(1.0 - std::pow(betaTwo, step)) / (1.0 - std::pow(betaOne, step));
+            auto adam = [&](double& param, double g, double& m, double& v)
+            {
+                m = betaOne * m + (1.0 - betaOne) * g;
+                v = betaTwo * v + (1.0 - betaTwo) * g * g;
+                param -= lr_t * m / (std::sqrt(v) + eps);
+            };
+
+            for(int h = 0; h < n_hidden; ++h)
+            {
+                for(size_t j = 0; j < numberOfReadingsPacket; ++j)
+                {
+                    adam(inputToHiddenWeights[h][j], gwOne[h][j], mwOne[h][j], vwOne[h][j]);
                 }
 
-                //Adam update
-                ++step;
-                double lr_t = learningRate * std::sqrt(1.0 - std::pow(betaTwo, step)) / (1.0 - std::pow(betaOne, step));
-                auto adam = [&](double& param, double g, double& m, double& v)
-                {
-                    m = betaOne * m + (1.0 - betaOne) * g;
-                    v = betaTwo * m + (1.0 - betaTwo) * g * g;
-                    param -= lr_t * m / (std::sqrt(v) + eps);
-                };
-
-                for(int h = 0; h < n_hidden; ++h)
-                {
-                    for(size_t j = 0; j < numberOfReadingsPacket; ++j)
-                    {
-                        adam(inputToHiddenWeights[h][j], gwOne[h][j], mwOne[h][j], vwOne[h][j]);
-                    }
-
-                    adam(hiddenBias[h], gbOne[h], mbOne[h], vbOne[h]);
-                    adam(hiddenToOutputWeights[h], gwTwo[h], mwTwo[h], vwTwo[h]);
-                }
-
-                adam(outputBias, gbTwo, mbTwo, vbTwo);
+                adam(hiddenBias[h], gbOne[h], mbOne[h], vbOne[h]);
+                adam(hiddenToOutputWeights[h], gwTwo[h], mwTwo[h], vwTwo[h]);
             }
 
-            epochLoss /= numberOfPackets;
+            adam(outputBias, gbTwo, mbTwo, vbTwo);
+        }
 
-            if(epochLoss > best_loss - tol)
-            {
-                ++no_improve;
-            }
-            else
-            {
-                no_improve = 0;
-            }
+        epochLoss /= numberOfPackets;
 
-            best_loss = std::min(best_loss, epochLoss);
+        if(epochLoss > best_loss - tol)
+        {
+            ++no_improve;
+        }
+        else
+        {
+            no_improve = 0;
+        }
 
-            if(no_improve > n_iter_no_change)
-            {
-                break;
-            }
+        best_loss = std::min(best_loss, epochLoss);
+
+        if(no_improve > n_iter_no_change)
+        {
+            break;
         }
     }    
 }
