@@ -22,7 +22,9 @@ RbfSVM::RbfSVM(double C, const std::string& gammaMode, double gammaValue,
 double RbfSVM::sigmoid(double x)
 {
     if (x >= 0.0)
+    {
         return 1.0 / (1.0 + std::exp(-x));
+    }
 
     double e = std::exp(x);
     return e / (1.0 + e);
@@ -31,11 +33,13 @@ double RbfSVM::sigmoid(double x)
 double RbfSVM::kernel(const std::vector<double>& a, const std::vector<double>& b) const
 {
     double sqDist = 0.0;
+
     for (size_t j = 0; j < a.size(); ++j)
     {
         double diff = a[j] - b[j];
         sqDist += diff * diff;
     }
+
     return std::exp(-effectiveGamma * sqDist);
 }
 
@@ -45,7 +49,9 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
     supportVectors.clear();
     dualCoefs.clear();
     rhoValue = 0.0;
-    if (n == 0) return;
+    
+    if (n == 0) 
+        return;
 
     const size_t d = readings[0].size();
 
@@ -56,15 +62,22 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
     for (size_t j = 0; j < d; ++j)
     {
         double sum = 0.0;
-        for (size_t i = 0; i < n; ++i) sum += readings[i][j];
+
+        for (size_t i = 0; i < n; ++i)
+        {
+            sum += readings[i][j];
+        }
+
         means[j] = sum / static_cast<double>(n);
 
         double sqDiffSum = 0.0;
+
         for (size_t i = 0; i < n; ++i)
         {
             double diff = readings[i][j] - means[j];
             sqDiffSum += diff * diff;
         }
+
         double variance = sqDiffSum / static_cast<double>(n);
         stds[j] = (variance > 0.0) ? std::sqrt(variance) : 1.0;
     }
@@ -99,26 +112,35 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
 
     // 3. Labels (-1 NoSmoke, +1 Detected) and per-sample limits C_b[i] = C * balancedWeight[i]
     std::vector<int> y(n);
+
     for (size_t i = 0; i < n; ++i)
+    {
         y[i] = (categories[i] == 1) ? 1 : -1;
+    }
 
     std::vector<double> weights = balanced
         ? balancedWeights(categories)
         : std::vector<double>(n, 1.0);
 
     std::vector<double> Cb(n);
+
     for (size_t i = 0; i < n; ++i)
+    {
         Cb[i] = C * weights[i];
+    }
 
     // Optional Gram cache when memory allows; falls back to on-the-fly kernel evaluation
     const bool useCache = (n <= 4000);
     std::vector<std::vector<double>> K;
+
     if (useCache)
     {
         K.assign(n, std::vector<double>(n, 0.0));
+
         for (size_t i = 0; i < n; ++i)
         {
             K[i][i] = 1.0;
+
             for (size_t j = i + 1; j < n; ++j)
             {
                 double val = kernel(X[i], X[j]);
@@ -128,7 +150,8 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
         }
     }
 
-    auto getK = [&](size_t i, size_t j) -> double {
+    auto getK = [&](size_t i, size_t j) -> double 
+    {
         return useCache ? K[i][j] : kernel(X[i], X[j]);
     };
 
@@ -160,6 +183,7 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
 
             const bool inLow = (y[t] == 1 && alpha[t] > eps) ||
                                (y[t] == -1 && alpha[t] < Cb[t] - eps);
+
             if (inLow && score <= Gmin)
             {
                 Gmin = score;
@@ -177,8 +201,11 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
         const double kJJ = getK(j, j);
         const double kIJ = getK(i, j);
         double quadCoef = kII + kJJ - 2.0 * kIJ;
+
         if (quadCoef <= tau)
+        {
             quadCoef = tau;
+        }
 
         const double oldAlphaI = alpha[i];
         const double oldAlphaJ = alpha[j];
@@ -196,20 +223,34 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
 
             if (diff > 0.0)
             {
-                if (alpha[j] < 0.0) { alpha[j] = 0.0; alpha[i] = diff; }
+                if (alpha[j] < 0.0)
+                {
+                    alpha[j] = 0.0; alpha[i] = diff; 
+                }
             }
             else
             {
-                if (alpha[i] < 0.0) { alpha[i] = 0.0; alpha[j] = -diff; }
+                if (alpha[i] < 0.0) 
+                {
+                    alpha[i] = 0.0; alpha[j] = -diff; 
+                }
             }
 
             if (diff > Cb[i] - Cb[j])
             {
-                if (alpha[i] > Cb[i]) { alpha[i] = Cb[i]; alpha[j] = Cb[i] - diff; }
+                if (alpha[i] > Cb[i]) 
+                {
+                    alpha[i] = Cb[i]; 
+                    alpha[j] = Cb[i] - diff; 
+                }
             }
             else
             {
-                if (alpha[j] > Cb[j]) { alpha[j] = Cb[j]; alpha[i] = Cb[j] + diff; }
+                if (alpha[j] > Cb[j]) 
+                {
+                    alpha[j] = Cb[j]; 
+                    alpha[i] = Cb[j] + diff; 
+                }
             }
         }
         else
@@ -220,20 +261,36 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
 
             if (sum > Cb[i])
             {
-                if (alpha[i] > Cb[i]) { alpha[i] = Cb[i]; alpha[j] = sum - Cb[i]; }
+                if (alpha[i] > Cb[i]) 
+                {
+                    alpha[i] = Cb[i]; 
+                    alpha[j] = sum - Cb[i]; 
+                }
             }
             else
             {
-                if (alpha[j] < 0.0) { alpha[j] = 0.0; alpha[i] = sum; }
+                if (alpha[j] < 0.0)
+                {
+                    alpha[j] = 0.0; 
+                    alpha[i] = sum; 
+                }
             }
 
             if (sum > Cb[j])
             {
-                if (alpha[j] > Cb[j]) { alpha[j] = Cb[j]; alpha[i] = sum - Cb[j]; }
+                if (alpha[j] > Cb[j]) 
+                { 
+                    alpha[j] = Cb[j]; 
+                    alpha[i] = sum - Cb[j]; 
+                }
             }
             else
             {
-                if (alpha[i] < 0.0) { alpha[i] = 0.0; alpha[j] = sum; }
+                if (alpha[i] < 0.0) 
+                {
+                    alpha[i] = 0.0; 
+                    alpha[j] = sum; 
+                }
             }
         }
 
@@ -260,6 +317,7 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
     for (size_t i = 0; i < n; ++i)
     {
         const double yGrad = static_cast<double>(y[i]) * G[i];
+
         if (alpha[i] > eps && alpha[i] < Cb[i] - eps)
         {
             freeSum += yGrad;
@@ -276,11 +334,17 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
     }
 
     if (freeCount > 0)
+    {
         rhoValue = freeSum / static_cast<double>(freeCount);
+    }
     else if (ubMin < std::numeric_limits<double>::infinity() && lbMax > -std::numeric_limits<double>::infinity())
+    {
         rhoValue = 0.5 * (ubMin + lbMax);
+    }
     else
+    {
         rhoValue = 0.0;
+    }
 
     // 6. Keep only support vectors with alpha > 0, storing standardised readings and coef = alpha * y
     for (size_t i = 0; i < n; ++i)
@@ -296,12 +360,18 @@ void RbfSVM::fit(const std::vector<std::vector<double>>& readings, const std::ve
 double RbfSVM::decision_function(const std::vector<double>& readings) const
 {
     std::vector<double> z(readings.size());
+
     for (size_t j = 0; j < readings.size(); ++j)
+    {
         z[j] = (readings[j] - means[j]) / stds[j];
+    }
 
     double fx = -rhoValue;
+
     for (size_t i = 0; i < supportVectors.size(); ++i)
+    {
         fx += dualCoefs[i] * kernel(supportVectors[i], z);
+    }
 
     return fx;
 }
@@ -330,10 +400,15 @@ void RbfSVM::export_for_esp32() const
     std::cout << "const float SVM_GAMMA = " << effectiveGamma << "f;\n";
     std::cout << "const float SVM_RHO = " << rhoValue << "f;\n";
 
-    auto print_vec = [](const std::string& name, const std::vector<double>& v) {
+    auto print_vec = [](const std::string& name, const std::vector<double>& v)
+    {
         std::cout << "const float " << name << "[" << v.size() << "] = { ";
+        
         for (size_t i = 0; i < v.size(); ++i)
+        {
             std::cout << v[i] << "f" << (i + 1 < v.size() ? ", " : "");
+        }
+
         std::cout << " };\n";
     };
 
@@ -342,11 +417,16 @@ void RbfSVM::export_for_esp32() const
     print_vec("SVM_COEFS", dualCoefs);
 
     std::cout << "const float SVM_SUPPORT_VECTORS[" << nSV << "][" << nFeatures << "] = {\n";
+
     for (size_t i = 0; i < nSV; ++i)
     {
         std::cout << "   { ";
+
         for (size_t j = 0; j < nFeatures; ++j)
+        {
             std::cout << supportVectors[i][j] << "f" << (j + 1 < nFeatures ? ", " : "");
+        }
+        
         std::cout << " }" << (i + 1 < nSV ? "," : "") << "\n";
     }
     std::cout << "};\n\n";
