@@ -4,6 +4,7 @@
 #include "ml_models/header/logisticRegression.h"
 #include "ml_models/header/mlp.h"
 #include "ml_models/header/rbfSvm.h"
+#include "ml_models/header/dt.h"
 
 void modelMetrics(size_t size, int truePositive, int falseNegative, int trueNegative, int falsePositive)
 {
@@ -172,6 +173,40 @@ void predictClassWithRbfSVM(RbfSVM model, std::vector<double> sample)
 
 #pragma endregion
 
+#pragma region DecisionTree
+DecisionTree generateDecisionTreeModel(Data trainData, Data testData)
+{
+    std::cout << "Generating Decision Tree model started \n";
+    DecisionTree model(8, 10, 5, true, 42);
+    model.fit(trainData.readings, trainData.category);
+
+    int truePositive = 0, falseNegative = 0, trueNegative = 0, falsePositive = 0;
+    for (size_t i = 0; i < testData.readings.size(); ++i)
+    {
+        int actual = testData.category[i];
+        int predicted = model.predict(testData.readings[i]);
+        if (actual == 1 && predicted == 1) truePositive++;
+        else if (actual == 1 && predicted == 0) falseNegative++;
+        else if (actual == 0 && predicted == 0) trueNegative++;
+        else if (actual == 0 && predicted == 1) falsePositive++;
+    }
+
+    std::cout << "\n--- Evaluation Results for Decision Tree ---\n";
+    modelMetrics(testData.readings.size(), truePositive, falseNegative, trueNegative, falsePositive);
+    model.export_for_esp32();
+    std::cout << "Generating Decision Tree model ended \n";
+    return model;
+}
+
+void predictClassWithDecisionTree(DecisionTree model, std::vector<double> sample)
+{
+    int predicted_class = model.predict(sample);
+    double probability = model.predict_proba(sample);
+    std::cout << "Predicted Class: " << predicted_class << " (Confidence: " << probability * 100.0 << "%)\n";
+}
+
+#pragma endregion
+
 int main()
 {
     Data extracted = extractData();
@@ -187,6 +222,9 @@ int main()
     
     RbfSVM rbfSVMmodel = generateRbfSVMModel(trainData, testData);
     predictClassWithRbfSVM(rbfSVMmodel, sample);
+
+    DecisionTree decisionTreemodel = generateDecisionTreeModel(trainData, testData);
+    predictClassWithDecisionTree(decisionTreemodel, sample);
 
     return 0;
 }

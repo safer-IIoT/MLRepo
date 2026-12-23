@@ -6,6 +6,30 @@
 #include "header/extract.h"
 #include "header/transform.h"
 #include "../ml_models/header/logisticRegression.h"
+#include <thread>
+#include <cstring>
+#include <filesystem>
+
+namespace
+{
+    bool openWithRetry(std::ifstream& file, const std::string& filename, int maxAttempts = 5)
+    {
+        for (int attempt = 1; attempt <= maxAttempts; ++attempt)
+        {
+            errno = 0;
+            if (file.is_open())
+                file.close();
+            file.clear();
+            file.open(filename, std::ios::in | std::ios::binary);
+            if (file.is_open() && file.good())
+                return true;
+
+            if (attempt < maxAttempts)
+                std::this_thread::sleep_for(std::chrono::milliseconds(50 * attempt));
+        }
+        return false;
+    }
+}
 
 std::vector<std::string> split(const std::string& packet)
 {
@@ -25,7 +49,7 @@ Data extractData()
 {
     std::cout << "Extract CSV data started \n";
 
-    std::string filename = "mq2_dataset.csv";
+    std::string filename = "extract_transform_load/mq2_dataset.csv";
     int featureCount = 17;
     int count = 0;
 
@@ -33,9 +57,14 @@ Data extractData()
     std::ifstream file(filename);
     std::string line;
 
-    if (!file.is_open()) 
+    if (!openWithRetry(file, filename))
     {
-        throw std::runtime_error("Could not open file: " + filename);
+        const int err = errno;
+        std::cout << std::filesystem::current_path() << "\n";
+        std::cout << std::filesystem::exists("mq2_dataset.csv") << "\n";
+        throw std::runtime_error("Could not open file: " + filename + " (errno=" + std::to_string(err) +
+            ": " + std::strerror(err) + ")"
+        );
     }
 
     std::getline(file, line); // skip header row

@@ -12,6 +12,7 @@
                 "${workspaceFolder}\\ml_models\\logisticRegression.cpp",
                 "${workspaceFolder}\\ml_models\\mlp.cpp",
                 "${workspaceFolder}\\ml_models\\rbfSvm.cpp",
+                "${workspaceFolder}\\ml_models\\dt.cpp",
                 "${workspaceFolder}\\main.cpp",
                 "-o",
                 "${workspaceFolder}\\${fileBasenameNoExtension}.exe"
