@@ -4,6 +4,8 @@
 #include "header/mlp.h"
 #include "header/mlUtils.h"
 #include <random>
+#include <iostream>
+#include <iomanip>
 
 MLP::MLP(int hidden, double learningRate, int maxEpochs, double alpha, int batchSize, bool balanced, unsigned seed)
 {
@@ -246,4 +248,49 @@ double MLP::predict_proba(const std::vector<double>& x) const
 int MLP::predict(const std::vector<double>& x, double threshold) const
 {
     return predict_proba(x) >= threshold ? 1: 0;
+}
+
+void MLP::export_for_esp32() const
+{
+    std::cout << "\nData required for ESP32S3 (MLP " << means.size() << "-" << n_hidden << "-1) \n";
+    std::cout << std::fixed << std::setprecision(8);
+    
+    auto print_array = [](const std::string& name, const std::vector<double>& vec)
+    {
+        std::cout << "const float " << name << "[" << vec.size() << "] = { ";
+
+        for(size_t i = 0; i < vec.size(); ++i)
+        {
+            std::cout << vec[i] << "f" << (i < vec.size() - 1? ", ": "");
+        }
+
+        std::cout << " };\n";
+    };
+
+    std::cout << "const int N_INPUTS = " << means.size() << ";\n";
+    std::cout << "const int N_HIDDEN = " << n_hidden << ";\n";
+
+    print_array("MEANS", means);
+    print_array("STDS", stds);
+
+    std::cout << "const float W1[" << inputToHiddenWeights.size() << "][" 
+              << (inputToHiddenWeights.empty() ? 0: inputToHiddenWeights.size()) << "] = {\n";
+
+    for(size_t h = 0; h < inputToHiddenWeights.size(); ++h)
+    {
+        std::cout << "   {";
+
+        for(size_t j = 0; j < inputToHiddenWeights.size(); ++j)
+        {
+            std::cout <<  inputToHiddenWeights[h][j] << "f" << ( j < inputToHiddenWeights[h].size() - 1 ? ", " : "");
+        }
+
+        std::cout << " }" << ( h < inputToHiddenWeights.size() - 1 ? "," : "") << "\n";
+    }
+
+    std::cout << "};\n";
+
+    print_array("hiddenBias", hiddenBias);
+    print_array("hiddenToOutputWeights", hiddenToOutputWeights);
+    std::cout << "const float outputBias = " << outputBias << "f;\n\n";
 }

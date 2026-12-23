@@ -117,7 +117,7 @@ MLP generateMLPModel(Data trainData, Data testData)
     std::cout << "\n--- Evaluation Results for MLP ---\n";
     modelMetrics(testData.readings.size(), truePositive, falseNegative, trueNegative, falsePositive);
 
-    //model.export_for_esp32(); // Use this to get data for ESP32S3
+    model.export_for_esp32(); // Use this to get data for ESP32S3
 
     std::cout << "Generating MLP model ended \n";
       

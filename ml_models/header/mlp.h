@@ -10,8 +10,9 @@ class MLP
         void fit(const std::vector<std::vector<double>>& readings, const std::vector<int>& category);
         double predict_proba(const std::vector<double>& readings) const;
         int predict(const std::vector<double>& readings, double threshold = 0.5) const;
+        void export_for_esp32() const;
 
-        int epochs() const { return epochsRun; }
+        int epochs() const { return epochsRun; }        
     
     private:
         int n_hidden;
