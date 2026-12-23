@@ -17,16 +17,24 @@ namespace
         for (int attempt = 1; attempt <= maxAttempts; ++attempt)
         {
             errno = 0;
+
             if (file.is_open())
+            {
                 file.close();
+            }
+
             file.clear();
             file.open(filename, std::ios::in | std::ios::binary);
+
             if (file.is_open() && file.good())
                 return true;
 
             if (attempt < maxAttempts)
+            {
                 std::this_thread::sleep_for(std::chrono::milliseconds(50 * attempt));
+            }
         }
+        
         return false;
     }
 }
