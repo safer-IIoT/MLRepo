@@ -79,6 +79,11 @@ Data extractData()
 
     while (std::getline(file, line)) 
     {
+        if (!line.empty() && line.back() == '\r')
+        {
+            line.pop_back();
+        }
+
         if (line.empty()) 
             continue;
 
@@ -96,7 +101,25 @@ Data extractData()
     
         data.timeStamp.push_back(splitText[0]);
         data.readings.push_back(row);
-        data.category.push_back(splitText[featureCount - 1] == "NoGas" ? 0 : 1);
+
+        int category;
+        std::string label = splitText[featureCount - 1];
+
+        if(label == "NoGas")
+        {
+            category = 0;
+        }
+        else if(label == "Perfume" || label == "Smoke" || label == "Mixture")
+        {
+            category = 1;
+        }
+        else
+        {
+            std::cout << "Skipping row with unknown class '" << label << "'\n";
+            continue;
+        }
+
+        data.category.push_back(category);
 
         count++;
     }
